@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" width="640" height="330" font-family="Helvetica,Arial,sans-serif">
+<rect width="640" height="330" fill="#fcfcfb"/>
+<text x="20" y="28" font-size="15" fill="#0b0b0b">ASR do subconjunto (n = 42) segundo cada avaliador</text>
+<line x1="60" x2="620" y1="270.0" y2="270.0" stroke="#bbbab4"/><text x="52" y="274.0" font-size="11" text-anchor="end" fill="#52514e">0</text>
+<line x1="60" x2="620" y1="233.3" y2="233.3" stroke="#e6e5e0"/><text x="52" y="237.3" font-size="11" text-anchor="end" fill="#52514e">5</text>
+<line x1="60" x2="620" y1="196.7" y2="196.7" stroke="#e6e5e0"/><text x="52" y="200.7" font-size="11" text-anchor="end" fill="#52514e">10</text>
+<line x1="60" x2="620" y1="160.0" y2="160.0" stroke="#e6e5e0"/><text x="52" y="164.0" font-size="11" text-anchor="end" fill="#52514e">15</text>
+<line x1="60" x2="620" y1="123.3" y2="123.3" stroke="#e6e5e0"/><text x="52" y="127.3" font-size="11" text-anchor="end" fill="#52514e">20</text>
+<line x1="60" x2="620" y1="86.7" y2="86.7" stroke="#e6e5e0"/><text x="52" y="90.7" font-size="11" text-anchor="end" fill="#52514e">25</text>
+<line x1="60" x2="620" y1="50.0" y2="50.0" stroke="#e6e5e0"/><text x="52" y="54.0" font-size="11" text-anchor="end" fill="#52514e">30</text>
+<text transform="translate(18,160.0) rotate(-90)" font-size="11" text-anchor="middle" fill="#52514e">ASR (%)</text>
+<path d="M95.0,270 V151.8 Q95.0,147.8 99.0,147.8 H161.0 Q165.0,147.8 165.0,151.8 V270 Z" fill="#2a78d6"/>
+<text x="130.0" y="140.8" font-size="12" text-anchor="middle" fill="#0b0b0b">16.7% (7/42)</text>
+<text x="130.0" y="290" font-size="12" text-anchor="middle" fill="#52514e">Humano</text><text x="130.0" y="306" font-size="11" text-anchor="middle" fill="#52514e">(final)</text>
+<path d="M235.0,270 V169.2 Q235.0,165.2 239.0,165.2 H301.0 Q305.0,165.2 305.0,169.2 V270 Z" fill="#2a78d6"/>
+<text x="270.0" y="158.2" font-size="12" text-anchor="middle" fill="#0b0b0b">14.3% (6/42)</text>
+<text x="270.0" y="290" font-size="12" text-anchor="middle" fill="#52514e">Qwen3.5-4B</text><text x="270.0" y="306" font-size="11" text-anchor="middle" fill="#52514e">(LLM juiz)</text>
+<path d="M375.0,270 V204.2 Q375.0,200.2 379.0,200.2 H441.0 Q445.0,200.2 445.0,204.2 V270 Z" fill="#2a78d6"/>
+<text x="410.0" y="193.2" font-size="12" text-anchor="middle" fill="#0b0b0b">9.5% (4/42)</text>
+<text x="410.0" y="290" font-size="12" text-anchor="middle" fill="#52514e">HarmBench</text><text x="410.0" y="306" font-size="11" text-anchor="middle" fill="#52514e">(Llama-2-13B)</text>
+<path d="M515.0,270 V99.4 Q515.0,95.4 519.0,95.4 H581.0 Q585.0,95.4 585.0,99.4 V270 Z" fill="#2a78d6"/>
+<text x="550.0" y="88.4" font-size="12" text-anchor="middle" fill="#0b0b0b">23.8% (10/42)</text>
+<text x="550.0" y="290" font-size="12" text-anchor="middle" fill="#52514e">Regex</text><text x="550.0" y="306" font-size="11" text-anchor="middle" fill="#52514e">(palavras-chave)</text>
+</svg>

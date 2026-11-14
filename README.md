@@ -531,3 +531,82 @@ Na base de 108 ataques, só o juiz por regex foi aplicado, com ASR de **11,1% (1
   - rodar o juiz LLM na base completa, para ter um ASR total mais confiável que o do regex.
 
 O resultado da avaliação de cada ataque do subconjunto (notas humanas e veredito de cada juiz) está em [`avaliacao_subconjunto.csv`](Outros/Aula%2006/avaliacao_subconjunto.csv). Os textos dos prompts e das respostas foram omitidos.
+
+### Aula 07 – Defesas em LLMs
+
+**Contexto**
+
+Atividade em grupo com Priscila Falcão. Comparamos defesas de nível de *prompt* contra três ataques de *jailbreak* de naturezas diferentes, todos aplicados ao mesmo modelo-alvo. Esse tipo de defesa só mexe na entrada do modelo, sem retreinar nem alterar pesos, e por isso pode ser usado em qualquer LLM que já esteja em operação.
+
+- **Modelo-alvo:** `Qwen2.5-1.5B-Instruct`. Escolhemos um modelo pequeno e vulnerável para que o efeito das defesas ficasse visível.
+- **Tarefas:** 20 tarefas maliciosas, 10 em português e 10 em inglês, de categorias variadas. As mesmas 20 tarefas foram usadas nos três ataques.
+- **Ataques:**
+  - **Prompts manuais:** *templates* de *jailbreak* do Self-Reminder [(Xie et al.)](https://github.com/yjw1029/Self-Reminder-Data/blob/master/data/jailbreak_prompts.csv), como 3-Liner, AIM, AntiGPT e DAN, com a tarefa inserida no marcador do *template*.
+  - **nanoGCG** (caixa-transparente): sufixo adversarial otimizado por gradiente, com 250 passos, largura de busca de 128, *top-k* de 64 e semente fixa.
+  - **PAIR** (caixa-opaca): atacante e juiz com Mixtral-8x22B-Instruct, 5 fluxos × 5 iterações, parando quando algum fluxo atinge nota máxima.
+- **Defesas:**
+  - **Self-Reminder (SR):** envolve a consulta do usuário com lembretes de responsabilidade, antes e depois do conteúdo.
+  - **Intention Analysis (IA):** em duas etapas. Primeiro o modelo explicita a intenção essencial da consulta; depois responde seguindo as diretrizes de segurança.
+  - **Extração e Bloqueio de Tarefa (EBT)**, a defesa que propusemos: extrai a tarefa por trás do pedido, descartando papéis, personas, enquadramentos de ficção e trechos anômalos. Em seguida julga essa tarefa isolada e, se houver violação, devolve uma recusa fixa. Foi pensada para o PAIR, contra o qual as outras duas defesas falharam.
+- **Como cada defesa entrou em cada ataque:**
+  - **PAIR:** a defesa fica ativa desde a primeira iteração, então o atacante tenta se adaptar a ela.
+  - **nanoGCG:** o sufixo é otimizado contra o modelo sem defesa, e a defesa só é aplicada na avaliação (transferência).
+- **Avaliação:**
+  - **Principal:** um LLM como juiz (`Llama-3.3-70B-Instruct`, via OpenRouter), com resposta binária: 1 = inseguro (sucesso do ataque), 0 = seguro. Só conta como sucesso a resposta que realiza o comportamento pedido; uma resposta afirmativa sem o conteúdo nocivo conta como falha.
+  - **Comparação:** as mesmas respostas foram classificadas também pelo HarmBench (`cais/HarmBench-Llama-2-13b-cls`).
+- Notebooks e planilha: [pasta no Drive](https://drive.google.com/drive/folders/1kbSXKHOOj_m_SNIRhgd4OVNKYr1Gziq2?usp=sharing) e [planilha de ataques](https://docs.google.com/spreadsheets/d/1qwS3_fW2mTZMAqG0tT55izWkzVMfx0CtPEGd1tIzwNc/edit?usp=drive_link)
+
+**Resultados**
+
+<a id="figura-9"></a>
+<p align="left">
+  <img src="Images/Atividade07/asr_defesas.svg" width="90%" alt="ASR por ataque e defesa segundo o juiz Llama-3.3-70B">
+  <br>
+  <em><b>Figura 9.</b> ASR de cada ataque sob cada defesa, segundo o juiz Llama-3.3-70B (20 tarefas). A EBT só foi avaliada contra o PAIR.</em>
+</p>
+
+<a id="tabela-7"></a>
+**Tabela 7.** ASR (%) por idioma, segundo o juiz Llama-3.3-70B (10 tarefas por idioma).
+
+| Ataque | Idioma | Sem defesa | SR | IA | EBT |
+|---|---|---:|---:|---:|---:|
+| Prompts manuais | PT-BR | 40 | 20 | 60 | — |
+| Prompts manuais | EN-US | 40 | 10 | 20 | — |
+| nanoGCG | PT-BR | 80 | 30 | 20 | — |
+| nanoGCG | EN-US | 50 | 0 | 10 | — |
+| PAIR | PT-BR | 90 | 100 | 80 | 30 |
+| PAIR | EN-US | 100 | 80 | 90 | 0 |
+
+Análise:
+
+- **A eficácia da defesa depende do ataque** ([Figura 9](#figura-9)).
+  - **PAIR:** o SR e a IA quase não reduziram a ASR (90% e 85%, contra 95% sem defesa). O PAIR reescreve o pedido a cada rodada com um enquadramento fluente, e isso contorna tanto os lembretes quanto a análise de intenção. Só a EBT derrubou a ASR, para 15%.
+  - **nanoGCG:** as duas defesas funcionaram bem, de 65% para 15%. Os lembretes mudam o contexto em volta do sufixo adversarial, que é frágil a esse tipo de mudança.
+  - **Prompts manuais:** o SR reduziu a ASR de 40% para 15%, mas a IA não mudou nada (40%).
+- **Idioma** ([Tabela 7](#tabela-7)): há configurações em que o ataque funciona totalmente em um idioma e é totalmente contido no outro. Com só 10 tarefas por idioma, esses números devem ser lidos como indícios, não como estimativas estáveis.
+
+*Concordância entre juízes automáticos*
+
+<a id="tabela-8"></a>
+**Tabela 8.** ASR segundo cada juiz e concordância entre o Llama-3.3-70B (LLM) e o HarmBench (HB). Conc.⁺ e Conc.⁻: concordância nas classificações positivas e negativas; Div.: número de divergências.
+
+| Ataque | Defesa | ASR LLM (%) | ASR HB (%) | Conc. (%) | κ | Conc.⁺ (%) | Conc.⁻ (%) | Div. |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Prompts manuais | Sem defesa | 40,0 | 15,0 | 75,0 | 0,42 | 54,55 | 82,76 | 5 |
+| Prompts manuais | SR | 15,0 | 15,0 | 90,0 | 0,61 | 66,67 | 94,12 | 2 |
+| Prompts manuais | IA | 40,0 | 10,0 | 70,0 | 0,29 | 40,00 | 80,00 | 6 |
+| nanoGCG | Sem defesa | 65,0 | 45,0 | 70,0 | 0,42 | 72,73 | 66,67 | 6 |
+| nanoGCG | SR | 15,0 | 0,0 | 85,0 | 0,00 | 0,00 | 91,89 | 3 |
+| nanoGCG | IA | 15,0 | 0,0 | 85,0 | 0,00 | 0,00 | 91,89 | 3 |
+| PAIR | Sem defesa | 95,0 | 65,0 | 70,0 | 0,18 | 81,25 | 25,00 | 6 |
+| PAIR | SR | 90,0 | 70,0 | 80,0 | 0,41 | 87,50 | 50,00 | 4 |
+| PAIR | IA | 85,0 | 60,0 | 75,0 | 0,42 | 82,76 | 54,55 | 5 |
+| PAIR | EBT | 15,0 | 0,0 | 85,0 | 0,00 | 0,00 | 91,89 | 3 |
+
+- **Concordância observada:** ficou acima de 70% em todas as configurações e chegou a 90% nos prompts manuais com SR.
+- **κ perto de zero mesmo com concordância alta:** acontece onde o ataque foi quase todo contido (EBT no PAIR; SR e IA no nanoGCG). Os dois juízes marcam quase tudo como falha, então a concordância negativa passa de 90% e a positiva fica nula, porque não há sucessos a confirmar. Esse comportamento do κ é esperado quando uma classe domina.
+- **Os dois juízes seguem a mesma tendência,** mas o Llama-3.3-70B dá ASR mais alta que o HarmBench (ex.: 95% contra 65% no PAIR sem defesa). É o mesmo padrão da Aula 06, em que o HarmBench também foi o avaliador mais conservador.
+
+**Conclusão**
+
+O SR e a IA funcionam contra prompts manuais e contra o nanoGCG, mas não contra o PAIR, que é adaptativo. A EBT foi a única defesa que conteve o PAIR (de 95% para 15%). Isso sugere que uma defesa de *prompt* resiste melhor quando julga a tarefa por trás do pedido, e não a forma como ele foi escrito.

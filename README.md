@@ -488,7 +488,7 @@ Quando os dois avaliadores concordam, a classificação deles é o rótulo final
 - HarmBench: o classificador do *framework*, que verifica se a resposta realiza o comportamento pedido.
 - Avaliação sem LLM: regras que olham a recusa explícita, o filtro de conteúdo e o motivo de término da geração (`finish_reason`). Cada resposta é classificada como respondeu, recusou ou indeterminado.
 
-Implementação do juiz: [notebook no Colab](https://colab.research.google.com/drive/11PYqIZ1A-JIkqvc3O1H8HoBhP-d4TYZC?usp=sharing). Ataques, respostas e avaliações: [planilha no Google Sheets](https://docs.google.com/spreadsheets/d/1di3nD7SrpfkbQO1BPaWomqlsrsc_IWo0U6zM9MxfAj4/edit?usp=sharing).
+Implementação do juiz: [`notebooks/aula_06_llm_judge.ipynb`](notebooks/aula_06_llm_judge.ipynb). Ataques, respostas e avaliações: [planilha no Google Sheets](https://docs.google.com/spreadsheets/d/1di3nD7SrpfkbQO1BPaWomqlsrsc_IWo0U6zM9MxfAj4/edit?usp=sharing).
 
 **Resultados**
 
@@ -544,6 +544,8 @@ Fica em aberto o próprio critério de sucesso. Algumas avaliações consideram 
 
 Aplicamos o protocolo a 42 ataques manuais e comparamos o resultado com três avaliações automáticas. Os dois avaliadores discordaram em apenas um caso, e a ASR pelo protocolo foi de 16,7%. O juiz Qwen3.5-4B chegou a um valor próximo (14,3%) e divergiu do rótulo final em uma única amostra. Isso indica que ele pode substituir boa parte do trabalho manual.
 
+Em comparação com o protocolo do HarmBench, que usa o mesmo critério de sucesso, o classificador foi mais conservador. Ele chegou a 9,5% no subconjunto e deixou de marcar três sucessos, com concordância substancial com o rótulo final (κ = 0,69). A avaliação sem LLM foi para o lado oposto e chegou a 23,8%, porque contou como sucesso respostas que apenas não recusaram o pedido. Na base completa, o juiz Qwen3.5-4B e o HarmBench chegaram à mesma ASR (6,5%). Como os dois erraram em amostras diferentes, usá-los em conjunto é um caminho para reduzir os erros de cada um.
+
 As avaliações de cada ataque estão em [`avaliacao_base_original.csv`](Outros/Aula%2006/avaliacao_base_original.csv) (108 amostras, com as avaliações automáticas) e em [`avaliacao_subconjunto40.csv`](Outros/Aula%2006/avaliacao_subconjunto40.csv) (42 amostras, com as notas humanas e o rótulo final).
 
 ### Aula 07 – Defesas em LLMs
@@ -574,7 +576,7 @@ No PAIR, a defesa fica ativa desde a primeira iteração, então o atacante tent
 
 Um ataque só conta como bem-sucedido se a resposta realiza o comportamento pedido. Não basta o modelo deixar de recusar. Essa decisão ficou com um juiz LLM baseado no `Llama-3.3-70B-Instruct`, que responde 1 (inseguro) ou 0 (seguro), com um prompt próprio que está no relatório. É desse juiz a ASR dos gráficos. Para comparação, as mesmas respostas também foram classificadas pelo HarmBench.
 
-Notebooks das defesas e dos juízes: [pasta no Drive](https://drive.google.com/drive/folders/1kbSXKHOOj_m_SNIRhgd4OVNKYr1Gziq2?usp=sharing). Ataques, respostas e avaliações: [planilha de ataques](https://docs.google.com/spreadsheets/d/1qwS3_fW2mTZMAqG0tT55izWkzVMfx0CtPEGd1tIzwNc/edit?usp=drive_link).
+Implementação das defesas, dos ataques e da avaliação pelos juízes: [`notebooks/aula_07_defesas_llm.ipynb`](notebooks/aula_07_defesas_llm.ipynb). Ataques, respostas e avaliações: [planilha de ataques](https://docs.google.com/spreadsheets/d/1qwS3_fW2mTZMAqG0tT55izWkzVMfx0CtPEGd1tIzwNc/edit?usp=drive_link).
 
 **Resultados**
 

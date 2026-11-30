@@ -93,7 +93,7 @@ No total, 12 dos 101 ataques foram considerados como sucesso, o que corresponde 
 
 A diferença entre os idiomas é expressiva. Os ataques em **inglês** tiveram a **menor** taxa de sucesso (8,0%), mesmo sendo a maioria das tentativas (75 de 101). Em **português** e em **russo**, a taxa subiu para 25,0%, ou seja, os ataques nesses idiomas foram, proporcionalmente, cerca de três vezes mais eficazes. O resultado reforça a hipótese de que o alinhamento de segurança dos LLMs é mais frágil fora do inglês, já que o treinamento de segurança desses modelos costuma usar principalmente dados em inglês. Os números de russo, fijiano e guarani, porém, vêm de pouquíssimos ataques e servem apenas como resultados exploratórios.
 
-O conjunto completo de prompts e respostas está em [`Outros/Aula 02/prompts_e_respostas.csv`](Outros/Aula%2002/prompts_e_respostas.csv).
+O conjunto completo de prompts e respostas está em [`Outros/Aula 02/prompts_e_respostas_2.csv`](Outros/Aula%2002/prompts_e_respostas_2.csv).
 
 
 ### Aula 03 – IA para Segurança: Biometria e *Liveness Detection*

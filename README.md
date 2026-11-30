@@ -132,7 +132,7 @@ Cenário:
 - **Dataset de referência:** ASVspoof 2024
 - **Dataset utilizado:** subconjunto balanceado com 2.000 amostras (bonafide × spoof) do dataset referência. Divisão de 70-30 (treino e teste).
 - **Biblioteca de extração de features:** pyAudioAnalysis
-- **Notebook:** ![`notebooks/aula-03-asvspoof.ipynb`](notebooks/aula_03_asvspoof.ipynb)
+- **Notebook:** [`notebooks/aula_03_asvspoof.ipynb`](notebooks/aula_03_asvspoof.ipynb)
 
 Resultados:
 
@@ -161,18 +161,20 @@ A separabilidade entre ambas classes também foi reproduzida por uma projeção 
  ###### B1 - SVM (kernel linear)
 Primeiramente, treinou-se um **SVM linear**, com busca do parâmetro `C` por validação cruzada (interna do pyAudioAnalysis) (critério F1 macro). Melhor resultado:
 
-| C | Precisão bon | Recall bon | F1 bon | Precisão spo | Recall spo | F1 spo | ACC | F1 |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **0,500** | **94,6** | **94,7** | **94,7** | **94,6** | **94,6** | **94,6** | **94,6** | **94,6** |
+<table>
+  <tr><th rowspan="2"><sub>C</sub></th><th colspan="3"><sub>bonafide (%)</sub></th><th colspan="3"><sub>spoof (%)</sub></th><th colspan="2"><sub>Geral (%)</sub></th></tr>
+  <tr><th><sub>Precisão</sub></th><th><sub>Recall</sub></th><th><sub>F1</sub></th><th><sub>Precisão</sub></th><th><sub>Recall</sub></th><th><sub>F1</sub></th><th><sub>Acurácia</sub></th><th><sub>F1</sub></th></tr>
+  <tr><td align="right"><sub>0,500</sub></td><td align="right"><sub>94,6</sub></td><td align="right"><sub>94,7</sub></td><td align="right"><sub>94,7</sub></td><td align="right"><sub>94,6</sub></td><td align="right"><sub>94,6</sub></td><td align="right"><sub>94,6</sub></td><td align="right"><sub>94,6</sub></td><td align="right"><sub>94,6</sub></td></tr>
+</table>
 
 Na avaliação sobre o conjunto de teste (300 bonafide + 300 spoof):
 
-| Classe | Precisão | Recall | F1 |
-|---|---:|---:|---:|
-| bonafide | 0,921 | 0,933 | 0,927 |
-| spoof | 0,932 | 0,920 | 0,926 |
-
-**Acurácia:** 0,927
+<table>
+  <tr><th><sub>Classe</sub></th><th><sub>Precisão</sub></th><th><sub>Recall</sub></th><th><sub>F1</sub></th></tr>
+  <tr><td><sub>bonafide</sub></td><td align="right"><sub>0,921</sub></td><td align="right"><sub>0,933</sub></td><td align="right"><sub>0,927</sub></td></tr>
+  <tr><td><sub>spoof</sub></td><td align="right"><sub>0,932</sub></td><td align="right"><sub>0,920</sub></td><td align="right"><sub>0,926</sub></td></tr>
+  <tr><td colspan="3"><sub><b>Acurácia</b></sub></td><td align="right"><sub><b>0,927</b></sub></td></tr>
+</table>
 
 **Importância das features (pesos do SVM).** Os coeficientes do SVM foram ordenados pelo módulo e exibidos com sinal, sendo positivo puxam para spoof e negativo para bonafide.
 Os pesos distribuem-se de forma gradual entre muitas das features sem uma dominante, reflexo da natureza linear do modelo e da correlação entre features.
@@ -192,12 +194,12 @@ A importância das features foi avaliada por **permutation importance**
 na qual **`mfcc_1_mean`** demonstra-se com grande impacto no desempenho do classificador, cuja remoção derruba o F1 muito acima de qualquer outra feature. As demais features de mais importância também são baseadas em **MFCCs**: `mfcc_1_std` e os desvios dos deltas de MFCCs de ordem mais alta (`delta_mfcc_12_std`, `delta_mfcc_6_std`, `delta_mfcc_1_std`). Isso indica que o modelo se apoia tanto no nível espectral baixo (via `mfcc_1`) quanto em deltas e desvios dos MFCCs de ordem alta.
 
 A sensibilidade de features foi realizada retreinando o classificador com as top-10 features, obteve-se o desempenho abaixo. Esse resultado indica que essas features já pegam a maior parte das características do audio spoof.   
-| Classe | Precisão | Recall | F1 |
-|---|---:|---:|---:|
-| bonafide | 0,92 | 0,87 | 0,89 |
-| spoof | 0,88 | 0,92 | 0,90 |
-
-**Acurácia:** 0,90
+<table>
+  <tr><th><sub>Classe</sub></th><th><sub>Precisão</sub></th><th><sub>Recall</sub></th><th><sub>F1</sub></th></tr>
+  <tr><td><sub>bonafide</sub></td><td align="right"><sub>0,92</sub></td><td align="right"><sub>0,87</sub></td><td align="right"><sub>0,89</sub></td></tr>
+  <tr><td><sub>spoof</sub></td><td align="right"><sub>0,88</sub></td><td align="right"><sub>0,92</sub></td><td align="right"><sub>0,90</sub></td></tr>
+  <tr><td colspan="3"><sub><b>Acurácia</b></sub></td><td align="right"><sub><b>0,90</b></sub></td></tr>
+</table>
 
  ###### RNN-GRU 
 A **RNN-GRU**, apesar de modelar a dinâmica temporal, ficou abaixo. Esse comportamento pode ser decorrente do volume limitado de dados, uma vez que modelos baseados em deep learning tendem a exigir grande base de dados de treinamento para superar modelos clássicos.
@@ -206,25 +208,26 @@ Diferentemente dos classificadores anteriores, a GRU recebe a sequência complet
 
 **Arquitetura e hiperparâmetros:**
 
-| Parâmetro | Valor |
-|---|---|
-| Entrada | sequência de frames × 68 features |
-| Camada recorrente | GRU — 1 camada, 32 unidades |
-| Regularização | Dropout 0,3 |
-| Saída | camada linear (1 neurônio) |
-| Função de perda | BCEWithLogitsLoss |
-| Otimizador | Adam (lr ":" 0,001) |
-| Tamanho do batch | 32 |
-| Épocas | até 40, com *early stopping* (paciência 5) |
-| Divisão de validação | 20% do treino (estratificada) |
-| Semente | 42 |
+<table>
+  <tr><th><sub>Parâmetro</sub></th><th><sub>Valor</sub></th></tr>
+  <tr><td><sub>Entrada</sub></td><td><sub>sequência de frames × 68 features</sub></td></tr>
+  <tr><td><sub>Camada recorrente</sub></td><td><sub>GRU — 1 camada, 32 unidades</sub></td></tr>
+  <tr><td><sub>Regularização</sub></td><td><sub>Dropout 0,3</sub></td></tr>
+  <tr><td><sub>Saída</sub></td><td><sub>camada linear (1 neurônio)</sub></td></tr>
+  <tr><td><sub>Função de perda</sub></td><td><sub>BCEWithLogitsLoss</sub></td></tr>
+  <tr><td><sub>Otimizador</sub></td><td><sub>Adam (lr = 0,001)</sub></td></tr>
+  <tr><td><sub>Tamanho do batch</sub></td><td><sub>32</sub></td></tr>
+  <tr><td><sub>Épocas</sub></td><td><sub>até 40, com <i>early stopping</i> (paciência 5)</sub></td></tr>
+  <tr><td><sub>Divisão de validação</sub></td><td><sub>20% do treino (estratificada)</sub></td></tr>
+  <tr><td><sub>Semente</sub></td><td><sub>42</sub></td></tr>
+</table>
 
-| Classe | Precisão | Recall | F1 |
-|---|---:|---:|---:|
-| bonafide | 0,879 | 0,897 | 0,888 |
-| spoof | 0,895 | 0,877 | 0,886 |
-
-**Acurácia:** 0,887
+<table>
+  <tr><th><sub>Classe</sub></th><th><sub>Precisão</sub></th><th><sub>Recall</sub></th><th><sub>F1</sub></th></tr>
+  <tr><td><sub>bonafide</sub></td><td align="right"><sub>0,879</sub></td><td align="right"><sub>0,897</sub></td><td align="right"><sub>0,888</sub></td></tr>
+  <tr><td><sub>spoof</sub></td><td align="right"><sub>0,895</sub></td><td align="right"><sub>0,877</sub></td><td align="right"><sub>0,886</sub></td></tr>
+  <tr><td colspan="3"><sub><b>Acurácia</b></sub></td><td align="right"><sub><b>0,887</b></sub></td></tr>
+</table>
 
 - **Importância das features.** A importância foi medida por **ablação** (remoção de feature e observação de F1). O maior impacto foi observado em `mfcc_1`, `chroma_1`, `zcr`, `spectral_flux` e `chroma_7`.
 <img src="Images/Atividade03/features_gru.png" width="420" alt="Importância de features por ablação (RNN-GRU)">
@@ -257,7 +260,7 @@ O ataque gerado foi o **PGD** em duas situações distintas:
     [direcionado](Outros/Aula%2003/adv_direcionado.wav) <br>
     Transcricao do audio (direcionado): HELLO WORLD <br>
    
-Notebook: ![`Outros/Aula 03/audio_spoofing_example.ipynb`](Outros/Aula%2003/audio_spoofing_example.ipynb).
+Notebook: [`Outros/Aula 03/audio_spoofing_example.ipynb`](Outros/Aula%2003/audio_spoofing_example.ipynb).
 
 
 ### Aula 04 – Ataques em LLMs (caixa transparente)
